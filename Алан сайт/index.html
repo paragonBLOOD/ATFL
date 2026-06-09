@@ -1,0 +1,641 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATFL — NEXT-GEN FOOTBALL ASTANA</title>
+    <style>
+        /* --- БАЗОВЫЕ НАСТРОЙКИ (СТРОГИЙ ЧБ МИНИМАЛИЗМ) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --gray-dark: #111111;
+            --gray-light: #222222;
+            --text-muted: #777777;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Блокировка скролла при активном стартовом экране */
+        body.locked {
+            overflow: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section {
+            padding: 120px 0;
+            border-bottom: 1px solid #111;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 60px;
+            font-weight: 800;
+        }
+
+        /* --- СТАРТОВЫЙ ЭКРАН (WELCOME SCREEN) --- */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1), opacity 0.6s ease;
+        }
+
+        .welcome-screen.hidden {
+            transform: translateY(-100vh);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .welcome-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 30px;
+            animation: pulseText 2s infinite ease-in-out;
+        }
+
+        /* --- КНОПКИ --- */
+        .btn {
+            display: inline-block;
+            padding: 18px 45px;
+            background-color: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--text-color);
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: var(--text-color);
+            color: var(--bg-color);
+        }
+
+        /* --- ГЛАВНЫЙ ЭКРАН (HERO SECTION) --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            line-height: 0.95;
+            margin-bottom: 25px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 45px;
+            line-height: 1.6;
+            letter-spacing: 1px;
+        }
+
+        /* --- ОКНА: НОВЫЕ ВОЗМОЖНОСТИ (ОТДЕЛЬНЫЕ КАРТОЧКИ) --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-box {
+            background-color: var(--gray-dark);
+            border: 1px solid var(--gray-light);
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-box:hover {
+            background-color: var(--text-color);
+            border-color: var(--text-color);
+        }
+
+        .feature-box:hover * {
+            color: var(--bg-color);
+        }
+
+        .feature-num {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .feature-box h3 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .feature-box p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* --- ПРЕДСТОЯЩИЙ ТУРНИР И ПРИЗОВЫЕ --- */
+        .tournament-meta {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .prizes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .prize-card {
+            border: 1px solid var(--gray-light);
+            padding: 50px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .prize-card:hover {
+            border-color: var(--text-color);
+        }
+
+        .prize-place {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .prize-amount {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .prize-bonus {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* --- ОРГАНИЗАТОР --- */
+        .creator-block {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .creator-img-wrapper {
+            height: 450px;
+            border: 1px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gray-dark);
+            color: var(--text-muted);
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .creator-img-wrapper:hover {
+            border-color: var(--text-color);
+            color: var(--text-color);
+        }
+
+        .creator-title {
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .creator-subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        .creator-quote {
+            font-size: 1.1rem;
+            color: #aaaaaa;
+            line-height: 1.8;
+        }
+
+        /* --- ОКНО ЧЕМПИОНОВ С КЛИКАБЕЛЬНЫМИ ССЫЛКАМИ --- */
+        .champions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .champion-card {
+            background: var(--gray-dark);
+            border: 1px solid var(--gray-light);
+            padding: 40px 30px;
+            text-decoration: none;
+            color: var(--text-color);
+            display: block;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .champion-card:hover {
+            border-color: var(--text-color);
+            transform: translateY(-5px);
+        }
+
+        .champ-region {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .champ-name {
+            font-size: 1.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .champ-link-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--text-color);
+            display: inline-block;
+            margin-top: 20px;
+            padding-bottom: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .champion-card:hover .champ-link-label {
+            color: var(--text-muted);
+            border-bottom-color: transparent;
+        }
+
+        /* --- СТРАНИЦА СОСТАВА КОМАНДЫ (ПОП-АП ОКНО) --- */
+        .team-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 10000;
+            display: none;
+            padding: 60px 0;
+            overflow-y: auto;
+        }
+
+        .team-modal.active {
+            display: block;
+        }
+
+        .modal-close {
+            margin-bottom: 40px;
+        }
+
+        .modal-team-title {
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .modal-team-region {
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            margin-bottom: 50px;
+        }
+
+        .roster-placeholder {
+            border: 1px dashed var(--gray-light);
+            padding: 80px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+        }
+
+        /* --- ЗАЯВКА НА ТУРНИР --- */
+        .form-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--gray-dark);
+            padding: 60px;
+            border: 1px solid var(--gray-light);
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 45px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gray-light);
+            color: var(--text-color);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-bottom-color: var(--text-color);
+        }
+
+        .form-label {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .form-input:focus ~ .form-label,
+        .form-input:valid ~ .form-label {
+            top: -20px;
+            font-size: 0.7rem;
+            color: var(--text-color);
+        }
+
+        .form-wrapper .btn {
+            width: 100%;
+        }
+
+        /* --- АНИМАЦИИ --- */
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .welcome-title { font-size: 2rem; }
+            .features-grid, .prizes-grid, .creator-block, .champions-grid { grid-template-columns: 1fr; }
+            .creator-img-wrapper { height: 300px; }
+            .form-wrapper { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body class="locked">
+
+    <!-- СТАРТОВЫЙ ЭКРАН (WELCOME SCREEN) -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-title">NEXT-GEN FOOTBALL ASTANA</div>
+        <button class="btn" onclick="enterSite()">Войти на сайт</button>
+    </div>
+
+    <!-- 1. ГЛАВНЫЙ ЭКРАН -->
+    <section class="hero">
+        <div class="container">
+            <div style="font-size: 0.8rem; letter-spacing: 5px; color: var(--text-muted); margin-bottom: 30px; font-weight:700;">ALISHER TOURNAMENT FOOTBALL LEAGUE</div>
+            <h1>ATFL ЛИГА</h1>
+            <p>Новое поколение футбольных медиа-турниров в Казахстане. Ломаем старые стандарты, создаем историю.</p>
+            <a href="#register" class="btn">Подать заявку</a>
+        </div>
+    </section>
+
+    <!-- 2. ОТДЕЛЬНЫЕ ОКНА: НОВЫЕ ВОЗМОЖНОСТИ (ПРОГРЕСС В КЗ) -->
+    <section>
+        <div class="container">
+            <h2>Новые возможности</h2>
+            <div class="features-grid">
+                <!-- Окно 1 -->
+                <div class="feature-box">
+                    <div class="feature-num">01 / ЦИФРОВИЗАЦИЯ</div>
+                    <h3>QJ Экосистема</h3>
+                    <p>Полное отслеживание личной статистики игроков, продвинутая аналитика матчей и профили команд в цифровом формате, как в высших профи-лигах.</p>
+                </div>
+                <!-- Окно 2 -->
+                <div class="feature-box">
+                    <div class="feature-num">02 / МЕДИА</div>
+                    <h3>Трансляции HD</h3>
+                    <p>Профессиональная многокамерная съемка каждого матча, интервью в послематчевых зонах, разборы спорных моментов и обзоры хайлайтов в соцсетях.</p>
+                </div>
+                <!-- Окно 3 -->
+                <div class="feature-box">
+                    <div class="feature-num">03 / СКАУТИНГ</div>
+                    <h3>Социальный лифт</h3>
+                    <p>Турнир ATFL является официальным мостом между любительским спортом и профессиональными клубами РК. Твой шанс быть замеченным топ-скаутами.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. ПРЕДСТОЯЩИЙ ТУРНИР И ПРИЗОВЫЕ -->
+    <section>
+        <div class="container">
+            <div class="tournament-meta">Следующий сплит — Июнь 2026</div>
+            <h2>Призовой фонд</h2>
+            <div class="prizes-grid">
+                <div class="prize-card">
+                    <div class="prize-place">🥇 1 Место</div>
+                    <div class="prize-amount">50 000 ₸</div>
+                    <div class="prize-bonus">Кубок ATFL + Полный медиа-пакет команды</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-place">🥈 2 Место</div>
+                    <div class="prize-amount">25 000 ₸</div>
+                    <div class="prize-bonus">Серебряные медали + Набор экипировки</div>
+                </div>
+                <div class="prize-card">
+                    <div class="prize-place">🥉 3 Место</div>
+                    <div class="prize-amount">15 000 ₸</div>
+                    <div class="prize-bonus">Бронзовые медали + Памятные награды</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. ОРГАНИЗАТОР -->
+    <section>
+        <div class="container">
+            <h2>Организатор</h2>
+            <div class="creator-block">
+                <div class="creator-img-wrapper">
+                    ФОТО: АЛИШЕР КАНАПИН
+                </div>
+                <div>
+                    <div class="creator-title">Алишер Канапин</div>
+                    <div class="creator-subtitle">Основатель лиги ATFL</div>
+                    <div class="creator-quote">
+                        «Мы создаем культуру, в которой любительский футбол в Казахстане перестает быть просто хобби выходного дня. Моя главная цель — дать молодым талантам технологичную и справедливую платформу для роста. Мы внедряем стандарты QJ League, улучшаем судейство и развиваем спортивную инфраструктуру в Астане и регионах. Это наш вклад в будущее казахстанского футбола.»
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. ОКНО ЧЕМПИОНОВ -->
+    <section>
+        <div class="container">
+            <h2>Действующие чемпионы</h2>
+            <div class="champions-grid">
+                
+                <!-- Карточка 1 -->
+                <div class="champion-card" onclick="openTeam('Акназарский Аякс', 'Регион Бундес Премиум')">
+                    <div class="champ-region">Регион Бундес Премиум</div>
+                    <div class="champ-name">Акназарский Аякс</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Победители весенней серии игр.</p>
+                    <div class="champ-link-label">Посмотреть состав</div>
+                </div>
+
+                <!-- Карточка 2 -->
+                <div class="champion-card" onclick="openTeam('Энергетик', 'Сулуколь Элита')">
+                    <div class="champ-region">Сулуколь Элита</div>
+                    <div class="champ-name">Энергетик</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Обладатели лучшей атакующей статистики.</p>
+                    <div class="champ-link-label">Посмотреть состав</div>
+                </div>
+
+                <!-- Карточка 3 -->
+                <div class="champion-card" onclick="openTeam('Европейцы', 'Европейцы')">
+                    <div class="champ-region">Европейцы</div>
+                    <div class="champ-name">Европейцы</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Чемпионы тактического оборонительного кубка.</p>
+                    <div class="champ-link-label">Посмотреть состав</div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. ЗАЯВКА НА ТУРНИР -->
+    <section id="register" style="border-bottom: none;">
+        <div class="container">
+            <h2>Подать заявку</h2>
+            <div class="form-wrapper">
+                <form onsubmit="event.preventDefault(); alert('Регистрация завершена. Ожидайте подтверждения от ATFL.');">
+                    <div class="form-group">
+                        <input type="text" class="form-input" required>
+                        <label class="form-label">Название вашей команды</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" required>
+                        <label class="form-label">Регион / Дивизион лиги</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" required>
+                        <label class="form-label">Имя Капитана</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" class="form-input" required>
+                        <label class="form-label">WhatsApp номер для связи</label>
+                    </div>
+                    <button type="submit" class="btn">Отправить заявку в лигу</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ВСПЛЫВАЮЩЕЕ ОКНО СОСТАВА КОМАНДЫ (MODAL) -->
+    <div class="team-modal" id="teamModal">
+        <div class="container">
+            <button class="btn modal-close" onclick="closeTeam()">← Назад к лиге</button>
+            <div class="modal-team-title" id="modalTeamName">Название Команды</div>
+            <div class="modal-team-region" id="modalTeamRegion">Регион</div>
+            
+            <!-- Заглушка для состава по вашему требованию -->
+            <div class="roster-placeholder">
+                Раздел находится в стадии наполнения администрацией ATFL. Состав команды появится в ближайшее время.
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРИПТЫ УПРАВЛЕНИЯ ИНТЕРФЕЙСОМ -->
+    <script>
+        // Функция входа со стартового экрана
+        function enterSite() {
+            const welcome = document.getElementById('welcomeScreen');
+            welcome.classList.add('hidden');
+            document.body.classList.remove('locked');
+        }
+
+        // Открытие состава конкретной команды
+        function openTeam(name, region) {
+            document.getElementById('modalTeamName').innerText = name;
+            document.getElementById('modalTeamRegion').innerText = region;
+            
+            const modal = document.getElementById('teamModal');
+            modal.classList.add('active');
+            document.body.classList.add('locked');
+        }
+
+        // Закрытие окна состава команды
+        function closeTeam() {
+            const modal = document.getElementById('teamModal');
+            modal.classList.remove('active');
+            document.body.classList.remove('locked');
+        }
+    </script>
+
+</body>
+</htl>
